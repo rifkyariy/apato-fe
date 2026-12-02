@@ -38,6 +38,23 @@ src/
 
 The Sanctum token lives only in the httpOnly `ap_session` cookie; browser code never sees it.
 
+## Screenshots
+
+Taken 2 Dec 2026 at 1440px with a test account. The full screen-to-API map is in `docs/api-map/index.html`.
+
+| | |
+|---|---|
+| **Ringkasan**<br><img src="docs/api-map/shots/dashboard.jpg" width="420"> | **Kamar**<br><img src="docs/api-map/shots/rooms.jpg" width="420"> |
+| **Tambah kamar**<br><img src="docs/api-map/shots/rooms-new.jpg" width="420"> | **Kalender kamar**<br><img src="docs/api-map/shots/rooms-calendar.jpg" width="420"> |
+| **Penyewa**<br><img src="docs/api-map/shots/tenants.jpg" width="420"> | **Penyewa baru**<br><img src="docs/api-map/shots/tenants-new.jpg" width="420"> |
+| **Detail penyewa**<br><img src="docs/api-map/shots/tenant-detail.jpg" width="420"> | **Tagihan**<br><img src="docs/api-map/shots/bills.jpg" width="420"> |
+| **Arus kas**<br><img src="docs/api-map/shots/finance.jpg" width="420"> | **Laporan**<br><img src="docs/api-map/shots/reports.jpg" width="420"> |
+| **Analitik**<br><img src="docs/api-map/shots/analytics.jpg" width="420"> | **Perbaikan**<br><img src="docs/api-map/shots/maintenance.jpg" width="420"> |
+| **Tim**<br><img src="docs/api-map/shots/team.jpg" width="420"> | **Notifikasi**<br><img src="docs/api-map/shots/notifications.jpg" width="420"> |
+| **Pengaturan**<br><img src="docs/api-map/shots/settings.jpg" width="420"> | **Upgrade paket**<br><img src="docs/api-map/shots/upgrade.jpg" width="420"> |
+| **Properti baru**<br><img src="docs/api-map/shots/properties-new.jpg" width="420"> | **Masuk**<br><img src="docs/api-map/shots/login.jpg" width="420"> |
+| **Daftar**<br><img src="docs/api-map/shots/register.jpg" width="420"> | **Lupa kata sandi**<br><img src="docs/api-map/shots/forgot.jpg" width="420"> |
+
 ## Docs
 
 - `UI-GUIDELINES.md`: design rules (Apato look, focus rings, motion)
