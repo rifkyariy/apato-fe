@@ -4,10 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
 import { FormError } from '@/components/form-error';
-import { DateField, Button, SelectField, TextareaField, TextField, useToast } from '@/components/ui';
+import { DateField, Button, SelectField, TextareaField, TextField, TrashIcon, useConfirm, useToast } from '@/components/ui';
 import type { FormState } from '@/domain/form';
 import type { Room, Tenant } from '@/domain/tenant';
-import { moveStayAction, updateTenantAction } from '@/features/rooms/actions';
+import { deleteTenantAction, moveStayAction, placeTenantAction, updateTenantAction } from '@/features/rooms/actions';
+import { routes } from '@/lib/routes';
 import { formatRupiah, todayJakarta } from '@/lib/format';
 
 /** Shared toggle-open form shell: a button until opened, then the form with Simpan / Batal. */
@@ -78,5 +79,50 @@ export function MoveRoomForm({ stayId, checkInDate, rooms }: { stayId: string; c
         <Button variant="soft" onClick={() => f.setOpen(false)} disabled={f.pending}>Batal</Button>
       </div>
     </form>
+  );
+}
+
+/** Places a calon penyewa into an empty room: check-in by `tenant_id`. */
+export function PlaceTenantForm({ tenantId, places }: { tenantId: string; places: { propertyId: string; propertyName: string; rooms: Room[] }[] }) {
+  const f = useInlineForm();
+  const count = places.reduce((t, p) => t + p.rooms.length, 0);
+  if (!f.open) {
+    return <Button onClick={() => f.setOpen(true)} disabled={!count} title={count ? undefined : 'Tidak ada kamar kosong'}>Tempatkan di kamar</Button>;
+  }
+  return (
+    <form className="td__checkout" onSubmit={(e) => { e.preventDefault(); const form = new FormData(e.currentTarget);
+      const [propertyId, roomId] = String(form.get('place')).split('|');
+      f.submit(() => placeTenantAction(propertyId, roomId, tenantId, String(form.get('check_in_date'))),
+        { title: 'Penyewa ditempatkan', message: 'Calon penyewa sekarang menempati kamar.' }); }}>
+      <FormError state={f.state} />
+      <SelectField label="Kamar kosong" name="place" required error={f.state?.fields?.tenant_id}>
+        {places.flatMap((p) => p.rooms.map((r) => (
+          <option key={r.id} value={`${p.propertyId}|${r.id}`}>{p.propertyName} · Kamar {r.number} · {r.room_type.name} · {formatRupiah(r.room_type.price)}</option>
+        )))}
+      </SelectField>
+      <DateField label="Tanggal masuk" name="check_in_date" required max={todayJakarta()} defaultValue={todayJakarta()} error={f.state?.fields?.check_in_date} />
+      <div className="row">
+        <Button type="submit" loading={f.pending}>Check-in</Button>
+        <Button variant="soft" onClick={() => f.setOpen(false)} disabled={f.pending}>Batal</Button>
+      </div>
+    </form>
+  );
+}
+
+/** DELETE /tenants/{id}: only allowed while the tenant has no stay history (the API enforces it too). */
+export function DeleteTenantButton({ tenant }: { tenant: Tenant }) {
+  const router = useRouter();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const [pending, start] = useTransition();
+  return (
+    <Button variant="ghost" loading={pending} onClick={async () => {
+      if (!(await confirm({ tone: 'danger', title: `Hapus ${tenant.name}?`, message: 'Data calon penyewa ini dihapus permanen dan tidak bisa dikembalikan.', confirmLabel: 'Hapus' }))) return;
+      start(async () => {
+        const r = await deleteTenantAction(tenant.id);
+        if (r?.ok) { toast({ tone: 'success', title: 'Data dihapus', message: `${tenant.name} sudah dihapus.` }); router.replace(`${routes.tenants}?tab=applications`); }
+        else toast({ tone: 'danger', title: 'Belum bisa dihapus', message: r?.message ?? 'Coba lagi.' });
+      });
+    }}><TrashIcon />Hapus data</Button>
   );
 }

@@ -32,11 +32,15 @@ export type Tenant = {
 
 export type TenantStatus = 'active' | 'left' | 'unplaced';
 
+export type TenantInput = { name: string; phone: string; notes?: string };
+
 export interface TenantRepository {
   rooms(token: string, propertyId: string): Promise<Room[]>;
   tenants(token: string, query: { status?: TenantStatus; propertyId?: string; q?: string }): Promise<Tenant[]>;
   tenant(token: string, id: string): Promise<Tenant>;
-  checkIn(token: string, propertyId: string, roomId: string, input: { tenant: { name: string; phone: string; notes?: string }; check_in_date: string }): Promise<Stay>;
+  checkIn(token: string, propertyId: string, roomId: string, input: ({ tenant: TenantInput } | { tenant_id: string }) & { check_in_date: string }): Promise<Stay>;
+  createTenant(token: string, input: TenantInput): Promise<Tenant>;
+  deleteTenant(token: string, id: string): Promise<void>;
   checkOut(token: string, stayId: string, date: string): Promise<Stay>;
   moveStay(token: string, stayId: string, input: { room_id: string; move_date: string }): Promise<Stay>;
   updateTenant(token: string, id: string, input: { name?: string; phone?: string; notes?: string | null }): Promise<Tenant>;

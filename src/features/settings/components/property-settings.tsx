@@ -7,7 +7,7 @@ import { FormError } from '@/components/form-error';
 import { Button, ButtonLink, Card, ChoiceTiles, PlusIcon, SelectField, MoneyInput, SampleAction, SampleBadge, TextareaField, TextField, TrashIcon, useConfirm, useToast } from '@/components/ui';
 import type { FormState } from '@/domain/form';
 import type { Property, PropertyDashboard } from '@/domain/property';
-import { updatePropertyAction, updateRoomTypeAction } from '@/features/rooms/actions';
+import { deleteRoomTypeAction, updatePropertyAction, updateRoomTypeAction } from '@/features/rooms/actions';
 import { formatRupiah } from '@/lib/format';
 import { routes } from '@/lib/routes';
 
@@ -73,12 +73,26 @@ function RoomTypeRow({ propertyId, type }: { propertyId: string; type: PropertyD
   const [price, setPrice] = useState(type.price);
   const [state, setState] = useState<FormState>();
   const [pending, start] = useTransition();
+  const confirm = useConfirm();
+
+  const remove = async () => {
+    if (!(await confirm({ tone: 'danger', title: `Hapus tipe ${type.name}?`, message: 'Tipe ini belum punya kamar, jadi bisa dihapus.', confirmLabel: 'Hapus tipe' }))) return;
+    start(async () => {
+      const r = await deleteRoomTypeAction(propertyId, type.id);
+      if (r?.ok) { toast({ tone: 'success', title: 'Tipe kamar dihapus', message: `${type.name} sudah dihapus.` }); router.refresh(); }
+      else toast({ tone: 'danger', title: 'Tipe kamar belum bisa dihapus', message: r?.message ?? 'Coba lagi.' });
+    });
+  };
 
   if (!editing) {
     return (
       <div className="srow">
         <div><b>{type.name}</b><div className="cap">{type.rooms_count} kamar · {formatRupiah(type.price)} / bln</div></div>
-        <Button variant="soft" size="sm" onClick={() => setEditing(true)}>Ubah</Button>
+        <div className="row">
+          <Button variant="soft" size="sm" onClick={() => setEditing(true)}>Ubah</Button>
+          <Button variant="ghost" size="sm" onClick={remove} loading={pending} disabled={type.rooms_count > 0}
+            aria-label={`Hapus tipe ${type.name}`} title={type.rooms_count > 0 ? 'Pindahkan atau hapus kamarnya dulu' : 'Hapus tipe'}><TrashIcon /></Button>
+        </div>
       </div>
     );
   }

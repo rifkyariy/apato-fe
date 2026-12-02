@@ -41,6 +41,10 @@ export function createPropertyService(repo: PropertyRepository, session: Session
       return repo.updateRoomType(await token(), propertyId, roomTypeId, input);
     },
 
+    async deleteRoomType(propertyId: string, roomTypeId: string) {
+      return repo.deleteRoomType(await token(), propertyId, roomTypeId);
+    },
+
     async createRoomTypes(propertyId: string, roomTypes: RoomTypeInput[]) {
       return repo.createRoomTypes(await token(), propertyId, roomTypes);
     },

@@ -74,3 +74,28 @@ export async function updatePropertyAction(propertyId: string, input: { name: st
 export async function updateRoomTypeAction(propertyId: string, roomTypeId: string, input: { name: string; price: number }): Promise<FormState> {
   return run(() => propertyService.updateRoomType(propertyId, roomTypeId, input));
 }
+
+export async function deleteRoomTypeAction(propertyId: string, roomTypeId: string): Promise<FormState> {
+  return run(() => propertyService.deleteRoomType(propertyId, roomTypeId));
+}
+
+/** Calon penyewa: a tenant without a room yet (POST /tenants), placed later with check-in by `tenant_id`. */
+export async function createTenantAction(form: FormData): Promise<FormState> {
+  const values = { name: String(form.get('name') ?? '').trim(), phone: String(form.get('phone') ?? '').trim(), notes: String(form.get('notes') ?? '').trim() };
+  try {
+    await tenantService.createTenant({ name: values.name, phone: values.phone, ...(values.notes ? { notes: values.notes } : {}) });
+  } catch (e) {
+    if (e instanceof ApiError) return { message: e.message, fields: e.fields, values };
+    throw e;
+  }
+  refreshAll();
+  return { ok: true };
+}
+
+export async function deleteTenantAction(tenantId: string): Promise<FormState> {
+  return run(() => tenantService.deleteTenant(tenantId));
+}
+
+export async function placeTenantAction(propertyId: string, roomId: string, tenantId: string, date: string): Promise<FormState> {
+  return run(() => tenantService.checkIn(propertyId, roomId, { tenant_id: tenantId, check_in_date: date }));
+}

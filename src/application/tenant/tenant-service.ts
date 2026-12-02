@@ -20,5 +20,7 @@ export function createTenantService(repo: TenantRepository, session: SessionStor
     updateRoom: async (propertyId: string, roomId: string, input: Parameters<TenantRepository['updateRoom']>[3]) =>
       repo.updateRoom(await token(), propertyId, roomId, input),
     deleteRoom: async (propertyId: string, roomId: string) => repo.deleteRoom(await token(), propertyId, roomId),
+    createTenant: async (input: Parameters<TenantRepository['createTenant']>[1]) => repo.createTenant(await token(), input),
+    deleteTenant: async (id: string) => repo.deleteTenant(await token(), id),
   };
 }

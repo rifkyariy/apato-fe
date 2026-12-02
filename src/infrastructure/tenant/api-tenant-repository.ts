@@ -43,6 +43,14 @@ export const apiTenantRepository: TenantRepository = {
     return (await apiRequest<{ data: Room }>(`/properties/${id(propertyId)}/rooms/${id(roomId)}`, { method: 'PATCH', token, body: input })).data;
   },
 
+  async createTenant(token, input) {
+    return (await apiRequest<{ data: Tenant }>('/tenants', { method: 'POST', token, body: input })).data;
+  },
+
+  async deleteTenant(token, tenantId) {
+    await apiRequest(`/tenants/${id(tenantId)}`, { method: 'DELETE', token });
+  },
+
   async deleteRoom(token, propertyId, roomId) {
     await apiRequest(`/properties/${id(propertyId)}/rooms/${id(roomId)}`, { method: 'DELETE', token });
   },

@@ -46,4 +46,8 @@ export const apiPropertyRepository: PropertyRepository = {
   async updateRoomType(token, propertyId, roomTypeId, input) {
     await apiRequest(`/properties/${encodeURIComponent(propertyId)}/room-types/${encodeURIComponent(roomTypeId)}`, { method: 'PATCH', token, body: input });
   },
+
+  async deleteRoomType(token, propertyId, roomTypeId) {
+    await apiRequest(`/properties/${encodeURIComponent(propertyId)}/room-types/${encodeURIComponent(roomTypeId)}`, { method: 'DELETE', token });
+  },
 };

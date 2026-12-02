@@ -68,3 +68,6 @@ a.tn__row:hover { background: var(--ap-subtle); color: var(--ap-ink); text-decor
 .nt-step { display: flex; flex-direction: column; gap: 16px; }
 .nt-step[hidden] { display: none; }
 .nt-step:not([hidden]) { animation: ap-preload-in .2s ease-out both; }
+
+.tn__prospectBar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tn__prospect { flex: 1 1 100%; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: var(--ap-subtle); }

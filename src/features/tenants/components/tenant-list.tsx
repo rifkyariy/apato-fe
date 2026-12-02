@@ -8,19 +8,20 @@ import { formatDate, formatPhone } from '@/lib/format';
 import { routes } from '@/lib/routes';
 
 import { PayBadge } from './pay-badge';
+import { ProspectForm } from './prospect-form';
 
 import './tenants.css';
 
 export type TenantTab = 'active' | 'applications' | 'leaving' | 'history';
 export const TENANT_TABS: { value: TenantTab; label: string; soon?: string }[] = [
   { value: 'active', label: 'Aktif' },
-  { value: 'applications', label: 'Ajuan', soon: 'Ajuan sewa dari calon penyewa akan muncul di sini.' },
+  { value: 'applications', label: 'Ajuan' },
   { value: 'leaving', label: 'Akan keluar', soon: 'Penyewa yang kontraknya akan berakhir akan muncul di sini.' },
   { value: 'history', label: 'Riwayat' },
 ];
 
-export function TenantList({ tab, active, left, propertyId }: { tab: TenantTab; active: Tenant[]; left: Tenant[]; propertyId: string }) {
-  const rows = tab === 'active' ? active : left;
+export function TenantList({ tab, active, left, prospects, propertyId }: { tab: TenantTab; active: Tenant[]; left: Tenant[]; prospects: Tenant[]; propertyId: string }) {
+  const rows = tab === 'active' ? active : tab === 'applications' ? prospects : left;
   const soon = TENANT_TABS.find((t) => t.value === tab)?.soon;
 
   return (
@@ -54,11 +55,12 @@ export function TenantList({ tab, active, left, propertyId }: { tab: TenantTab; 
           ))}
         </nav>
 
+        {tab === 'applications' && <div className="tn__prospectBar"><span className="cap">Calon penyewa belum punya kamar. Buka detailnya untuk menempatkan ke kamar kosong.</span><ProspectForm /></div>}
         {soon ? (
           <EmptyState size="sm" icon={<CheckCircle2Icon />} title="Segera hadir" text={soon} />
         ) : rows.length === 0 ? (
-          <EmptyState size="sm" icon={<UsersIcon />} title={tab === 'active' ? 'Belum ada penyewa' : 'Belum ada riwayat'}
-            text={tab === 'active' ? 'Check-in penyewa dari kamar kosong di halaman Kamar.' : 'Penyewa yang sudah keluar akan tercatat di sini.'} />
+          <EmptyState size="sm" icon={<UsersIcon />} title={tab === 'active' ? 'Belum ada penyewa' : tab === 'applications' ? 'Belum ada calon penyewa' : 'Belum ada riwayat'}
+            text={tab === 'active' ? 'Check-in penyewa dari kamar kosong di halaman Kamar.' : tab === 'applications' ? 'Catat calon penyewa yang menunggu kamar kosong.' : 'Penyewa yang sudah keluar akan tercatat di sini.'} />
         ) : (
           <div className="tn__table">
             <div className="tn__row tn__row--head" aria-hidden="true">
@@ -74,7 +76,7 @@ export function TenantList({ tab, active, left, propertyId }: { tab: TenantTab; 
                     <span><b>{t.name}</b><span className="cap">{formatPhone(t.phone)}</span></span>
                   </span>
                   <b>{stay?.room?.number ?? '—'}</b>
-                  <span>{stay ? formatDate(stay.check_in_date) : 'Sudah keluar'}</span>
+                  <span>{stay ? formatDate(stay.check_in_date) : tab === 'applications' ? 'Belum punya kamar' : 'Sudah keluar'}</span>
                   <span>{stay?.room ? <PayBadge state={samplePayState(stay.room.id)} /> : <span className="cap">—</span>}</span>
                   <span className="cap">Belum diundang</span>
                   <ChevronRightIcon width={18} height={18} aria-hidden="true" className="tn__chev" />

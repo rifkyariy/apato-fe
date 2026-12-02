@@ -13,9 +13,11 @@ export default async function TenantsPage({ searchParams }: PageProps<'/tenants'
   const { property, tab, panel, room } = await searchParams;
   const active = items.find((i) => i.property.id === property) ?? items[0];
   const current = (TENANT_TABS.find((t) => t.value === tab)?.value ?? 'active') as TenantTab;
-  const [activeTenants, left, rooms] = await Promise.all([
+  const [activeTenants, left, prospects, rooms] = await Promise.all([
     tenantService.tenants({ status: 'active', propertyId: active.property.id }),
     current === 'history' ? tenantService.tenants({ status: 'left', propertyId: active.property.id }) : Promise.resolve([]),
+    // Prospects have no stay, so they belong to no property: list them for the whole account.
+    current === 'applications' ? tenantService.tenants({ status: 'unplaced' }) : Promise.resolve([]),
     panel === 'new' ? tenantService.rooms(active.property.id) : Promise.resolve([]),
   ]);
 
@@ -24,7 +26,7 @@ export default async function TenantsPage({ searchParams }: PageProps<'/tenants'
     <div className="dash">
       <PropertyTabs properties={items.map((i) => i.property)} activeId={active.property.id} basePath={routes.tenants}
         canAdd={items.length < MAX_PROPERTIES_PER_ACCOUNT} />
-      <TenantList tab={current} active={activeTenants} left={left} propertyId={active.property.id} />
+      <TenantList tab={current} active={activeTenants} left={left} prospects={prospects} propertyId={active.property.id} />
     </div>
     <NewTenantDock key={active.property.id} propertyId={active.property.id} rooms={rooms} open={panel === 'new'} roomId={typeof room === 'string' ? room : undefined} />
     </>

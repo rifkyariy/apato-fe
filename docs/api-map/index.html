@@ -208,14 +208,14 @@ const groups=[
  ['Penyewa',[
   S('Penyewa','/tenants','tenants',[
    ok(T,'GET','/tenants?status=&q='),ok(T,'PATCH','/tenants/{id}'),
-   miss(T,'GET','/applications','Tab Ajuan'),miss(T,'POST','/tenants/import','Impor CSV')]),
+   ok(T,'POST','/tenants','Ajuan: calon penyewa'),ok(T,'GET','/tenants?status=unplaced','Ajuan list'),miss(T,'POST','/tenants/import','Impor CSV')]),
   S('Penyewa baru','/tenants?panel=new','tenants-new',[
    part(T,'POST','/properties/{id}/rooms/{room}/check-in','Name, phone, date, notes only'),
    miss(T,'—','email, job, duration, extras, deposit','Packed into notes'),
    loc(T,'POST','/tenants/{id}/documents','KTP, kontrak: "Segera hadir"'),
    miss(T,'POST','/tenants/{id}/portal-invite','Undang ke portal')]),
   S('Detail penyewa','/tenants/[id]','tenant-detail',[
-   ok(T,'GET','/tenants/{id}'),ok(T,'POST','/stays/{id}/check-out'),ok(T,'POST','/stays/{id}/move'),
+   ok(T,'GET','/tenants/{id}'),ok(T,'DELETE','/tenants/{id}','Hapus calon'),ok(T,'POST','/properties/{id}/rooms/{room}/check-in','tenant_id: tempatkan calon'),ok(T,'POST','/stays/{id}/check-out'),ok(T,'POST','/stays/{id}/move'),
    miss('billingService','GET','/tenants/{id}/payments','Riwayat bayar')]),
  ]],
  ['Keuangan',[
@@ -233,7 +233,7 @@ const groups=[
  ]],
  ['Pengaturan',[
   S('Pengaturan','/settings','settings',[
-   ok(A,'GET','/me'),ok(P,'PATCH','/properties/{id}','Nama, alamat'),
+   ok(A,'GET','/me'),ok(P,'PATCH','/properties/{id}','Nama, alamat'),ok(P,'DELETE','/properties/{id}/room-types/{id}','Hapus tipe kosong'),
    miss(P,'DELETE','/properties/{id}','Hapus properti: UI only'),
    miss(A,'PATCH','/me','Nama, 2FA, sesi'),
    loc('payoutService','CRUD','/payout-accounts','Rekening in localStorage')]),
@@ -276,11 +276,11 @@ document.getElementById('bulk').innerHTML=[
  item('miss','Bulk delete','Missing','<code>DELETE …/rooms/{id}</code> one by one. Needed for Hapus lantai, all or nothing.'),
 ].join('');
 document.getElementById('unused').innerHTML=[
- item('part','DELETE …/room-types/{id}','Not wired','Delete a room type. No delete button on types yet (Kamar legend, Pengaturan › Properti).'),
- item('part','POST /tenants','Not wired','Tenant without a room. Frontend creates tenants only via check-in; fits Ajuan or a waiting list.'),
- item('part','DELETE /tenants/{id}','Not wired','Delete / anonymize tenant. Detail penyewa has no delete action yet.'),
+ item('ok','DELETE …/room-types/{id}','Wired','Pengaturan › Properti: trash button on a type with 0 rooms.'),
+ item('ok','POST /tenants','Wired','Penyewa › Ajuan: "Calon penyewa" form; placed later by check-in with tenant_id.'),
+ item('ok','DELETE /tenants/{id}','Wired','Detail of a calon penyewa (no stay history): Hapus data.'),
+ item('ok','PATCH /auth/email','Wired','Ganti email on Cek email kamu.'),
  item('ok','GET single property, room, room type','Not needed','Lists cover the screens today.'),
- item('ok','PATCH /auth/email','Wired','Ganti email on Cek email kamu (done 2 Dec 2026).'),
 ].join('');
 document.getElementById('mail').innerHTML=[
  item('part','Verifikasi email','Not delivered','<code>VerifyEmailNotification</code>, link 60 min, resend after 60 s. Also sent after Ganti email.'),

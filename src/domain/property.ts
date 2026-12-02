@@ -38,6 +38,7 @@ export interface PropertyRepository {
   addRooms(token: string, propertyId: string, roomTypeId: string, roomNumbers: string): Promise<RoomBatchResult>;
   update(token: string, propertyId: string, input: { name: string; address: string }): Promise<Property>;
   updateRoomType(token: string, propertyId: string, roomTypeId: string, input: { name: string; price: number }): Promise<void>;
+  deleteRoomType(token: string, propertyId: string, roomTypeId: string): Promise<void>;
 }
 
 export const MAX_PROPERTIES_PER_ACCOUNT = 3;
