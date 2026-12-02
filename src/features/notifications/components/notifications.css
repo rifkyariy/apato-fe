@@ -1,0 +1,8 @@
+.ngh { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ap-muted); padding: 16px 4px 8px; }
+.nrow { position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 30px 12px 12px; border-radius: 16px; font-size: 14px; }
+.nrow:hover { background: var(--ap-subtle); }
+.nrow--unread { background: var(--ap-primary-soft); }
+.nrow.unread::after { top: 50%; margin-top: -4px; right: 12px; }
+.nrow__text { flex: 1; min-width: 0; }
+.nrow b { font-weight: 600; }
+@media (max-width: 640px) { .nrow { flex-wrap: wrap; } .nrow__text { flex-basis: calc(100% - 60px); } }

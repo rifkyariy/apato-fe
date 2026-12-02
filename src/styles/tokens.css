@@ -1,0 +1,47 @@
+:root {
+  /* Colors */
+  --ap-primary: #3a4aff;
+  --ap-primary-hover: #2531c8;
+  --ap-primary-soft: #eceeff;
+  --ap-primary-ring: #c9ceff;
+  --ap-ink: #141633;
+  --ap-ink-2: #4a4f63;
+  --ap-muted: #6b7087;
+  --ap-bg: #e7e9f2;
+  --ap-surface: #ffffff;
+  --ap-soft: #eef1fa;
+  --ap-soft-hover: #e1e6f6;
+  --ap-subtle: #f5f7fc;
+  --ap-line: #e3e7f3;
+  --ap-line-strong: #d5d9e8;
+
+  --ap-success: #17a05a;
+  --ap-success-ink: #17693a;
+  --ap-success-soft: #e3f5ea;
+  --ap-warning: #f5a524;
+  --ap-warning-ink: #8a5a00;
+  --ap-warning-soft: #fff4db;
+  --ap-danger: #ff6a1a;
+  --ap-danger-ink: #b23c00;
+  --ap-danger-soft: #ffe8dc;
+  --ap-neutral: #a9afc2;
+  --ap-accent: #a6f22b;
+
+  /* Typography */
+  --ap-font-sans: var(--font-sans), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --ap-font-mono: var(--font-mono), 'Intel One Mono', ui-monospace, monospace;
+
+  /* Radius */
+  --ap-radius-sm: 8px;
+  --ap-radius-md: 12px;
+  --ap-radius-lg: 16px;
+  --ap-radius-xl: 24px;
+  --ap-radius-2xl: 24px;
+  --ap-radius-pill: 999px;
+
+  /* Shadows */
+  /* Shadows on the 4/8 grid; the 1px hairline keeps edges visible over white surfaces */
+  --ap-shadow-card: 0 8px 24px rgba(20, 22, 51, 0.08);
+  --ap-shadow-pop: 0 0 0 1px rgba(20, 22, 51, 0.06), 0 8px 24px rgba(20, 22, 51, 0.16);
+  --ap-shadow-modal: 0 0 0 1px rgba(20, 22, 51, 0.06), 0 24px 64px rgba(20, 22, 51, 0.22);
+}

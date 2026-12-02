@@ -1,0 +1,306 @@
+<title>Rumat Kos API Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: frontend-first. Each screen is a row of nodes: screenshot → frontend service → API endpoint, wired left to right. */
+:root{
+  --red:#d92d3a;--red-soft:#fff1f2;
+  --bg:#eef0f7;--card:#fff;--fg:#141a33;--muted:#5b6382;--line:#d5d9e8;
+  --pri:#3a4aff;--pri-soft:#e8eaff;--ok:#0f9d6b;--ok-soft:#e2f6ee;--miss:#d9480f;--miss-soft:#fff0e6;--part:#a86b00;--part-soft:#fff4d6;--loc:#7a3ff2;--loc-soft:#f1eaff;
+  --sans:"Plus Jakarta Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1120;--card:#171b2e;--fg:#e8ebf7;--muted:#99a1bf;--line:#323856;--pri:#7d89ff;--pri-soft:#232a5a;--ok:#3ccf95;--ok-soft:#123326;--miss:#ff8f52;--miss-soft:#3a2214;--part:#f0c04a;--part-soft:#352c10;--loc:#b794ff;--loc-soft:#2a1f47;--red:#ff6b76;--red-soft:#2e1418;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1120;--card:#171b2e;--fg:#e8ebf7;--muted:#99a1bf;--line:#323856;--pri:#7d89ff;--pri-soft:#232a5a;--ok:#3ccf95;--ok-soft:#123326;--miss:#ff8f52;--miss-soft:#3a2214;--part:#f0c04a;--part-soft:#352c10;--loc:#b794ff;--loc-soft:#2a1f47;--red:#ff6b76;--red-soft:#2e1418;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5}
+.wrap{max-width:1320px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:32px}
+h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:20px;font-weight:700;margin:0}
+h3.grp{margin:8px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+p{margin:0;max-width:75ch;color:var(--muted)}
+code{font-family:var(--mono);font-size:12px}
+.head,.sec{display:flex;flex-direction:column;gap:12px}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.ok{--c:var(--ok);--s:var(--ok-soft)}.miss{--c:var(--miss);--s:var(--miss-soft)}.part{--c:var(--part);--s:var(--part-soft)}.loc{--c:var(--loc);--s:var(--loc-soft)}
+.pill{background:var(--s,var(--pri-soft));color:var(--c,var(--pri))}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column}
+.stat b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:12px}
+
+/* service → API overview graph */
+.svc-graph{background:var(--card);border-radius:20px;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.svc{border:1.5px solid var(--c);border-radius:14px;overflow:hidden;background:var(--card)}
+.svc.miss,.svc.loc{border-style:dashed}
+.svc header{background:var(--s);color:var(--c);padding:8px 12px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.svc header small{font-weight:600;opacity:.85}
+.svc ul{list-style:none;margin:0;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.svc li{display:flex;gap:6px;align-items:baseline;font-size:12px;min-width:0}
+.svc li code{word-break:break-all}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none;transform:translateY(-1px)}
+
+/* screen rows */
+.scr{background:var(--card);border-radius:20px;padding:16px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.shot{display:flex;flex-direction:column;gap:8px}
+.shot a{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;max-width:100%}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.shot h4{margin:0;font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.shot code{color:var(--muted)}
+.wires{display:flex;flex-direction:column;gap:8px;min-width:0}
+.wire{display:grid;grid-template-columns:minmax(0,190px) 28px minmax(0,1fr);align-items:center;min-width:0}
+.n{border:1.5px solid var(--c);background:var(--s);border-radius:10px;padding:6px 10px;min-width:0}
+.n.miss,.n.loc{border-style:dashed}
+.n b{display:block;font-size:12px;color:var(--c)}
+.n span{font-size:11px;color:var(--muted)}
+.edge{height:2px;background:var(--c);position:relative}
+.edge::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--c);border-right:0}
+.miss .edge,.edge.miss{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 8px)}
+.api{border:1.5px solid var(--c);border-radius:10px;padding:6px 10px;background:var(--card);min-width:0;display:flex;flex-direction:column;gap:2px}
+.api.miss,.api.loc{border-style:dashed}
+.api.miss,.api.loc,.svc.miss,.svc.loc{border:2px solid var(--red);background:var(--red-soft)}
+.svc.miss header,.svc.loc header{background:var(--red-soft);color:var(--red)}
+.api code{word-break:break-all}
+.api small{color:var(--muted);font-size:11px;line-height:1.35}
+.verb{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--c);margin-right:6px}
+
+.rl{background:var(--card);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.calls{font-family:var(--mono);font-weight:600;white-space:nowrap}
+@media (max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.scr{grid-template-columns:1fr}.wire{grid-template-columns:1fr;gap:4px}.edge{display:none}}
+.flow{display:flex;flex-direction:column;gap:12px}
+.frow{background:var(--card);border-radius:18px;padding:14px;display:grid;grid-template-columns:minmax(0,220px) 40px minmax(0,1fr);align-items:center}
+.fsvc{border:2px solid var(--c);background:var(--s);border-radius:12px;padding:10px 12px}
+.fsvc b{display:block;color:var(--c);font-family:var(--mono);font-size:13px}
+.fsvc span{font-size:11px;color:var(--muted)}
+.fedge{height:2px;background:var(--c);margin:0 4px;position:relative}
+.fedge::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--c);border-right:0}
+.feps{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.chip{border:1.5px solid var(--c);border-radius:8px;padding:3px 8px;font-family:var(--mono);font-size:11px;background:var(--card);max-width:100%;word-break:break-all}
+.chip b{color:var(--c);margin-right:4px}
+.chip.miss,.chip.loc{border:2px solid var(--red);background:var(--red-soft)}
+.chip.miss b,.chip.loc b{color:var(--red)}
+.frow.bad{--c:var(--red);--s:var(--red-soft)}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.mcard{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;border-top:4px solid var(--c)}
+.mcard h3{margin:0;font-size:15px}
+.mcard .tag{font-family:var(--mono);font-size:11px;color:var(--c);font-weight:700}
+.mcard ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.mcard .unl{font-size:12px;color:var(--muted)}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}
+.box{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.box h3{margin:0;font-size:15px}
+.item{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);min-width:0}
+.item.miss{border:2px solid var(--red);background:var(--red-soft)}
+.item .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.item b{font-size:13px}
+.item code{word-break:break-all}
+.item small{color:var(--muted);font-size:12px;line-height:1.4}
+.note{font-size:12px}
+@media (max-width:820px){.frow{grid-template-columns:1fr;gap:8px}.fedge{display:none}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <h1>Rumat Kos API Map</h1>
+    <p>Starts from the frontend (rumatkos-web): every screen, the frontend service that feeds it, and the Laravel endpoint behind that service. Dashed nodes are what the backend does not provide yet; the screen shows sample data or saves to the browser instead. Screenshots taken 2 Dec 2026 at 1440px with the Uji Coba test account.</p>
+    <div class="legend">
+      <span class="pill ok"><i></i>Backend provides it</span>
+      <span class="pill part"><i></i>Provided, not enough</span>
+      <span class="pill miss"><i></i>Missing: sample data in UI</span>
+      <span class="pill loc"><i></i>Missing: saved in browser only</span>
+      <span class="pill" style="background:var(--red-soft);color:var(--red)"><i></i>Red border = API not ready yet</span>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="sec">
+    <h2>Frontend services and the API they call</h2>
+    <p>Left: the service in <code>src/application</code> (or the one the frontend still needs). Right: every endpoint it calls. Green cards exist today; red cards are services with no backend yet, and the screens they feed run on sample data or the browser.</p>
+    <div class="flow" id="svc"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Milestones</h2>
+    <p>Suggested order for the backend, smallest blockers first. Each milestone unlocks the screens listed with it.</p>
+    <div class="ms" id="ms"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Backend check</h2>
+    <div class="cards3">
+      <div class="box"><h3>Bulk operations</h3><div id="bulk"></div></div>
+      <div class="box"><h3>Backend has it, frontend does not use it yet</h3><div id="unused"></div></div>
+      <div class="box"><h3>Email and messages</h3><div id="mail"></div>
+        <p class="note"><b>Why nothing arrives:</b> backend <code>.env</code> has <code>MAIL_MAILER=log</code>, so emails go to <code>storage/logs/laravel.log</code>. Needs a mail provider and a verified sender. Both notifications send during the request (not queued); <code>QUEUE_CONNECTION=database</code> is ready once a worker runs.</p></div>
+    </div>
+  </section>
+
+
+  <section class="sec">
+    <h2>Rate limit: where screens hit 429</h2>
+    <div class="rl">
+      <p>All signed-in routes share <code>throttle:api</code>: <b>60 requests per minute per user</b>. The frontend makes one request per item in several places. The 15-second memo in <code>container.ts</code> hides some of it, but every save calls <code>refreshAll()</code>, which reloads everything.</p>
+      <div class="tw"><table>
+        <thead><tr><th>Where</th><th>What the frontend does today</th><th>Calls</th><th>What the backend should add</th></tr></thead>
+        <tbody>
+          <tr><td><b>Every page load</b></td><td><code>propertyService.listWithDashboards()</code>: <code>GET /properties</code>, then <code>GET /properties/{id}/dashboard</code> for each property, plus <code>GET /me</code></td><td class="calls">2 + N</td><td>Dashboard summary inside <code>GET /properties</code></td></tr>
+          <tr><td><b>Kamar, Kalender, Penyewa</b></td><td><code>tenantService.rooms()</code> + <code>tenants(active)</code> + <code>tenants(left)</code></td><td class="calls">3–4</td><td>Rooms list embeds the current stay; past stays per room in one call</td></tr>
+          <tr><td><b>Tambah kamar</b></td><td><code>addRoomsAction</code>: <code>POST …/room-types/{id}/rooms</code> once per existing type, in sequence, then <code>POST …/room-types</code></td><td class="calls">T + 1</td><td><b>Bulk add</b>: <code>POST /properties/{id}/rooms/batch</code>, one quota check, one transaction</td></tr>
+          <tr><td><b>Hapus lantai</b></td><td><code>deleteRoomsAction</code>: <code>DELETE …/rooms/{id}</code> once per room</td><td class="calls">R</td><td><b>Bulk delete</b>: <code>DELETE /properties/{id}/rooms</code> with <code>ids[]</code>, all or nothing</td></tr>
+          <tr><td><b>Penyewa baru</b></td><td>One <code>POST …/check-in</code>; becomes 3–4 calls once documents, fees and invites exist</td><td class="calls">1 → 4</td><td>Keep check-in as one call that takes tenant, contract and fees</td></tr>
+          <tr><td><b>After any save</b></td><td><code>refreshAll()</code> clears the memo; the next render repeats the loads above</td><td class="calls">~6–10</td><td>Write endpoints return updated rooms and plan usage</td></tr>
+        </tbody>
+      </table></div>
+      <p>Also: allow more reads than writes (for example 120/min <code>GET</code>, 60/min writes) and send <code>Retry-After</code> on 429 so <code>PageError</code> counts down from the real value.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="screens"><h2>Screens</h2></section>
+</div>
+
+<script>
+const ok=(svc,v,p,n)=>({k:'ok',svc,v,p,n}), part=(svc,v,p,n)=>({k:'part',svc,v,p,n}), miss=(svc,v,p,n)=>({k:'miss',svc,v,p,n}), loc=(svc,v,p,n)=>({k:'loc',svc,v,p,n});
+const S=(name,route,shot,w)=>({name,route,shot,w});
+const A='authService', P='propertyService', T='tenantService';
+
+const groups=[
+ ['Akun',[
+  S('Masuk','/login','login',[ok(A,'POST','/auth/login'),ok(A,'POST','/auth/logout')]),
+  S('Daftar','/register','register',[ok(A,'POST','/auth/register'),ok(A,'POST','/auth/email/verify'),ok(A,'POST','/auth/email/resend'),ok(A,'PATCH','/auth/email','Ganti email on Cek email kamu')]),
+  S('Lupa kata sandi','/forgot-password','forgot',[ok(A,'POST','/auth/password/forgot'),ok(A,'POST','/auth/password/reset')]),
+ ]],
+ ['Ringkasan & properti',[
+  S('Ringkasan','/dashboard','dashboard',[
+   ok(A,'GET','/me','Plan, rooms used, checklist'),
+   part(P,'GET','/properties/{id}/dashboard','Called once per property'),
+   miss('billingService','GET','/properties/{id}/bills','Pendapatan, Terkumpul, Tunggakan, Perlu tindakan'),
+   miss('maintenanceService','GET','/maintenance?urgent=1','Perbaikan mendesak'),
+   miss('searchService','GET','/search?q=','Top bar search (tenants only today)')]),
+  S('Properti baru','/properties/new','properties-new',[
+   ok(P,'POST','/properties'),ok(P,'POST','/properties/{id}/room-types'),
+   miss(P,'PATCH','/properties/{id}','kind, city, province, postal_code'),
+   loc(P,'POST','/properties/{id}/photos','Photo preview only'),
+   miss('billingService','PUT','/properties/{id}/billing-settings','Jatuh tempo, denda, metode, pengingat WA')]),
+ ]],
+ ['Kamar',[
+  S('Kamar','/rooms','rooms',[
+   ok(T,'GET','/properties/{id}/rooms'),ok(T,'PATCH','/properties/{id}/rooms/{room}'),ok(T,'POST','/properties/{id}/rooms/{room}/check-in'),
+   part(T,'DELETE','/properties/{id}/rooms/{room}','Hapus lantai loops this'),
+   miss(T,'DELETE','/properties/{id}/rooms','Bulk delete'),
+   miss(T,'—','rooms.floor','Floor derived from the room number'),
+   loc(P,'PATCH','/properties/{id}/room-types/{id} · icon','Icons in localStorage')]),
+  S('Tambah kamar','/rooms/new','rooms-new',[
+   ok(P,'POST','/properties/{id}/room-types'),
+   part(P,'POST','/properties/{id}/room-types/{id}/rooms','One call per existing type'),
+   miss(P,'POST','/properties/{id}/rooms/batch','Bulk add'),
+   miss('planService','GET','/plans','Plan names and limits mirrored in plan.ts')]),
+  S('Kalender kamar','/rooms/calendar','rooms-calendar',[
+   ok(T,'GET','/properties/{id}/rooms'),
+   part(T,'GET','/tenants','Current stays only, no past stays per room'),
+   loc('scheduleService','CRUD','/properties/{id}/schedules','Jadwal saved in localStorage'),
+   miss(T,'—','stays.contract_end','Kontrak s/d')]),
+ ]],
+ ['Penyewa',[
+  S('Penyewa','/tenants','tenants',[
+   ok(T,'GET','/tenants?status=&q='),ok(T,'PATCH','/tenants/{id}'),
+   miss(T,'GET','/applications','Tab Ajuan'),miss(T,'POST','/tenants/import','Impor CSV')]),
+  S('Penyewa baru','/tenants?panel=new','tenants-new',[
+   part(T,'POST','/properties/{id}/rooms/{room}/check-in','Name, phone, date, notes only'),
+   miss(T,'—','email, job, duration, extras, deposit','Packed into notes'),
+   loc(T,'POST','/tenants/{id}/documents','KTP, kontrak: "Segera hadir"'),
+   miss(T,'POST','/tenants/{id}/portal-invite','Undang ke portal')]),
+  S('Detail penyewa','/tenants/[id]','tenant-detail',[
+   ok(T,'GET','/tenants/{id}'),ok(T,'POST','/stays/{id}/check-out'),ok(T,'POST','/stays/{id}/move'),
+   miss('billingService','GET','/tenants/{id}/payments','Riwayat bayar')]),
+ ]],
+ ['Keuangan',[
+  S('Tagihan','/finance/bills','bills',[
+   miss('billingService','GET','/properties/{id}/bills'),miss('billingService','POST','/bills/{id}/payments','Catat bayar, bukti'),
+   miss('billingService','POST','/bills/{id}/remind','WA / email'),miss('billingService','GET','/bills/{id}/receipt')]),
+  S('Arus kas','/finance','finance',[miss('financeService','CRUD','/properties/{id}/transactions'),miss('financeService','GET','/properties/{id}/cashflow?month=')]),
+  S('Laporan','/finance/reports','reports',[miss('reportService','GET','/properties/{id}/reports/monthly'),miss('reportService','GET','/properties/{id}/reports/annual'),miss('reportService','GET','…/export.xlsx')]),
+  S('Analitik','/analytics','analytics',[miss('reportService','GET','/properties/{id}/analytics','Occupancy history, late stats')]),
+ ]],
+ ['Operasional',[
+  S('Perbaikan','/maintenance','maintenance',[miss('maintenanceService','CRUD','/properties/{id}/maintenance'),miss('maintenanceService','PATCH','/maintenance/{id}/status','Kanban move')]),
+  S('Tim','/team','team',[miss('teamService','CRUD','/team/members'),miss('teamService','POST','/team/invites')]),
+  S('Notifikasi','/notifications','notifications',[miss('notificationService','GET','/notifications'),miss('notificationService','POST','/notifications/read')]),
+ ]],
+ ['Pengaturan',[
+  S('Pengaturan','/settings','settings',[
+   ok(A,'GET','/me'),ok(P,'PATCH','/properties/{id}','Nama, alamat'),
+   miss(P,'DELETE','/properties/{id}','Hapus properti: UI only'),
+   miss(A,'PATCH','/me','Nama, 2FA, sesi'),
+   loc('payoutService','CRUD','/payout-accounts','Rekening in localStorage')]),
+  S('Upgrade paket','/settings/upgrade','upgrade',[miss('planService','GET','/plans'),miss('planService','POST','/subscription/checkout','Midtrans')]),
+ ]],
+];
+
+const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const all=groups.flatMap(([,s])=>s.flatMap((x)=>x.w));
+const cnt=(k)=>all.filter((e)=>e.k===k).length;
+document.getElementById('stats').innerHTML=[
+ [groups.reduce((t,[,s])=>t+s.length,0),'screens'],[cnt('ok'),'endpoints the backend provides'],[cnt('part'),'provided, not enough'],[cnt('miss')+cnt('loc'),'still missing']
+].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+
+// Service overview: group every wire by service, dedupe endpoints.
+const svcs=new Map();
+for(const e of all){const m=svcs.get(e.svc)??new Map();m.set(e.v+' '+e.p,e);svcs.set(e.svc,m);}
+const exists=new Set([A,P,T]);
+
+const SVCDESC={authService:'sign in, sign up, email',propertyService:'properties, room types, add rooms',tenantService:'rooms, tenants, stays'};
+document.getElementById('svc').innerHTML=[...svcs].sort(([a],[b])=>exists.has(b)-exists.has(a)).map(([name,eps])=>{
+ const real=exists.has(name);
+ return `<div class="frow ${real?'ok':'bad'}"><div class="fsvc"><b>${esc(name)}</b><span>${real?'exists · '+SVCDESC[name]:'to build · no backend yet'}</span></div><div class="fedge"></div>
+  <div class="feps">${[...eps.values()].map((e)=>`<span class="chip ${e.k}"><b>${esc(e.v)}</b>${esc(e.p)}</span>`).join('')}</div></div>`;
+}).join('');
+const MS=[
+ ['M1','Foundation fixes','ok',['Real mail delivery + queued notifications','Split rate limit: reads vs writes, Retry-After','Dashboard summary inside GET /properties','Bulk add (rooms/batch), bulk delete, bulk update','rooms.floor, room_types.icon','properties.kind, city, province, postal_code'],'Every screen (fewer 429s), Kamar, Tambah kamar, Properti baru'],
+ ['M2','Tenant intake','part',['Tenant email, job, emergency contact','Stay contract_end, duration, deposit, add-on fees','Document upload (KTP, kontrak)','Applications (Ajuan), CSV import','Past stays per room'],'Penyewa baru, Penyewa, Detail penyewa, Kalender'],
+ ['M3','Billing','miss',['Billing settings per property (due day, late fee)','Monthly bills, record payment + proof','Reminders, receipts','Transactions + cash flow'],'Tagihan, Arus kas, Ringkasan figures'],
+ ['M4','Reports & analytics','miss',['Monthly / annual report data','Excel export','Occupancy history snapshots'],'Laporan, Laporan tahunan, Analitik'],
+ ['M5','Operations','miss',['Maintenance tickets + status workflow','Room schedules (move in/out, repair, cleaning)','Notifications feed','Search across rooms, tenants, bills','Team members, roles, invites'],'Perbaikan, Kalender, Notifikasi, top bar search, Tim'],
+ ['M6','Subscription & payouts','miss',['GET /plans','Midtrans checkout, invoices','Payout accounts','Delete / archive property (via /feature)','WhatsApp provider (reminders, portal invite)'],'Upgrade paket, Pengaturan'],
+];
+document.getElementById('ms').innerHTML=MS.map(([id,t,k,items,unl])=>`<div class="mcard ${k}"><span class="tag">${id}</span><h3>${t}</h3><ul>${items.map((i)=>`<li>${esc(i)}</li>`).join('')}</ul><span class="unl">Unlocks: ${esc(unl)}</span></div>`).join('');
+const item=(k,title,pill,text)=>`<div class="item ${k}"><div class="top"><b>${title}</b><span class="pill ${k}"><i></i>${pill}</span></div><small>${text}</small></div>`;
+document.getElementById('bulk').innerHTML=[
+ item('ok','Bulk add · new types','Exists','<code>POST …/room-types</code>: many types, ranges like <code>101-110</code>, max 200 rooms, returns <code>skipped</code>.'),
+ item('part','Bulk add · existing types','Per type','<code>POST …/room-types/{id}/rooms</code>: one call per type.'),
+ item('miss','Bulk update','Missing','Rooms and room types change one at a time. Needed for paint map and floor actions.'),
+ item('miss','Bulk delete','Missing','<code>DELETE …/rooms/{id}</code> one by one. Needed for Hapus lantai, all or nothing.'),
+].join('');
+document.getElementById('unused').innerHTML=[
+ item('part','DELETE …/room-types/{id}','Not wired','Delete a room type. No delete button on types yet (Kamar legend, Pengaturan › Properti).'),
+ item('part','POST /tenants','Not wired','Tenant without a room. Frontend creates tenants only via check-in; fits Ajuan or a waiting list.'),
+ item('part','DELETE /tenants/{id}','Not wired','Delete / anonymize tenant. Detail penyewa has no delete action yet.'),
+ item('ok','GET single property, room, room type','Not needed','Lists cover the screens today.'),
+ item('ok','PATCH /auth/email','Wired','Ganti email on Cek email kamu (done 2 Dec 2026).'),
+].join('');
+document.getElementById('mail').innerHTML=[
+ item('part','Verifikasi email','Not delivered','<code>VerifyEmailNotification</code>, link 60 min, resend after 60 s. Also sent after Ganti email.'),
+ item('part','Reset kata sandi','Not delivered','<code>ResetPasswordNotification</code>, link to the frontend reset page.'),
+ item('miss','Tagihan, pengingat, kuitansi','Missing','Needs M3 billing.'),
+ item('miss','WhatsApp','Missing','Reminders, tenant portal invite. No provider.'),
+ item('miss','Undangan tim, notifikasi in-app','Missing','Needs M5.'),
+ item('miss','Email / password changed alerts','Missing','Security notice to the old address.'),
+].join('');
+
+
+document.getElementById('screens').innerHTML+=groups.map(([g,screens])=>`<h3 class="grp">${g}</h3>`+screens.map((s)=>{
+ const have=s.w.filter((e)=>e.k==='ok').length, pct=Math.round(have/s.w.length*100);
+ const tone=pct===100?'ok':pct===0?'miss':'part';
+ return `<article class="scr">
+  <div class="shot"><a href="shots/${s.shot}.jpg" target="_blank" rel="noopener"><img src="shots/${s.shot}.jpg" alt="Screenshot of ${esc(s.name)}" loading="lazy"></a>
+   <h4>${esc(s.name)}<span class="pill ${tone}"><i></i>${pct}% backed</span></h4><code>${esc(s.route)}</code></div>
+  <div class="wires">${s.w.map((e)=>`<div class="wire ${e.k}">
+    <div class="n ${exists.has(e.svc)?'ok':e.k==='loc'?'loc':'miss'}"><b>${esc(e.svc)}</b><span>${exists.has(e.svc)?'frontend service':'service to build'}</span></div>
+    <div class="edge ${e.k==='ok'||e.k==='part'?'':'miss'}"></div>
+    <div class="api ${e.k}"><code><span class="verb">${esc(e.v)}</span>${esc(e.p)}</code>${e.n?`<small>${esc(e.n)}</small>`:''}</div></div>`).join('')}</div>
+ </article>`;}).join('')).join('');
+</script>

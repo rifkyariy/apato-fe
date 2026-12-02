@@ -1,0 +1,70 @@
+.tn, .td { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; }
+.tn__head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end; }
+.tn__lead { font-size: 14px; }
+.tn__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tn__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+.tn__stats .ap-stat__label { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.tn__stats small { font-size: 16px; color: var(--ap-muted); letter-spacing: 0; }
+.tn__accent { background: var(--ap-primary); color: #fff; }
+.tn__accent .ap-stat__label { color: #fff; }
+.tn__card { display: flex; flex-direction: column; gap: 16px; }
+.tn__card > .ap-segmented { align-self: flex-start; max-width: 100%; }
+.tn__count { height: 20px; background: #fff; color: var(--ap-ink); }
+.tn__table { overflow-x: auto; }
+.tn__row {
+  display: grid; grid-template-columns: minmax(200px, 1.8fr) 70px minmax(110px, 1fr) minmax(120px, 1fr) minmax(130px, 1fr) 24px;
+  gap: 12px; align-items: center; min-width: 700px; padding: 12px 8px; border-top: 1px solid var(--ap-soft);
+  font-size: 14px; font-weight: 400; color: var(--ap-ink); text-decoration: none;
+}
+a.tn__row:hover { background: var(--ap-subtle); color: var(--ap-ink); text-decoration: none; border-radius: 12px; }
+.tn__row--head { border-top: 0; font-size: 12px; font-weight: 600; letter-spacing: .1em; color: var(--ap-muted); }
+.tn__row b { font-weight: 600; }
+.tn__row .ap-chip, .tn__row .ap-tag { justify-self: start; }
+.tn__who { display: flex; gap: 8px; align-items: center; }
+.tn__who > span:last-child { display: flex; flex-direction: column; }
+.tn__chev { color: var(--ap-muted); }
+
+/* Detail (L6b) */
+.td__crumb { font-size: 14px; color: var(--ap-muted); font-weight: 500; }
+.td__head { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.td__head .ap-avatar { width: 64px; height: 64px; font-size: 20px; background: var(--ap-surface); }
+.td__head > div { flex: 1 1 260px; }
+.td__name { margin: 0; font-size: 32px; font-weight: 300; letter-spacing: -0.03em; }
+.td__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+.td__card { display: flex; flex-direction: column; gap: 12px; }
+.td__notes { margin: 0; padding: 12px 16px; border-radius: var(--ap-radius-md); background: var(--ap-subtle); font-size: 14px; white-space: pre-wrap; }
+.td__checkout { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--ap-soft); }
+@media (max-width: 900px) { .td__grid { grid-template-columns: 1fr; } }
+.td__checkout { flex-basis: 100%; }
+.dock-form { display: flex; flex-direction: column; gap: 16px; flex: 1 0 auto; }
+
+/* Penyewa baru panel (design L6) */
+.nt-steps { display: flex; gap: 6px; }
+.nt-steps button { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--ap-muted); text-align: left; cursor: pointer; }
+.nt-steps button:disabled { cursor: default; }
+.nt-steps i { display: block; height: 6px; border-radius: 999px; background: var(--ap-soft); }
+.nt-steps .is-current { color: var(--ap-ink); }
+.nt-steps .is-on i { background: var(--ap-primary); transform-origin: left; animation: nt-grow .8s cubic-bezier(.2, .7, .2, 1) .15s both; }
+@keyframes nt-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.nt-sec { display: flex; align-items: center; gap: 8px; padding-top: 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ap-muted); }
+.nt-sec svg { width: 16px; height: 16px; }
+.nt-sum { display: flex; flex-direction: column; gap: 6px; padding: 4px 16px; font-size: 14px; }
+.nt-sum .row { color: var(--ap-muted); }
+.nt-sum b { font-weight: 600; color: var(--ap-ink); }
+.nt-top { position: sticky; top: -24px; z-index: 3; display: flex; flex-direction: column; gap: 16px; margin: -24px -24px 0; padding: 24px 24px 12px; background: var(--ap-surface); box-shadow: 0 1px 0 var(--ap-soft); }
+.dock-form .ap-choice__tile svg { width: 22px; height: 22px; }
+.nt-room { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 12px; min-width: 0; width: 100%; text-align: left; }
+.nt-room b { font-weight: 600; white-space: nowrap; }
+.nt-room__meta { font-size: 13px; color: var(--ap-muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-room__price { font-size: 13px; font-weight: 600; color: var(--ap-ink-2); white-space: nowrap; }
+/* Closed select: name on top, type and price underneath */
+.ap-sel__btn:has(.nt-room) { height: auto; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+.ap-sel__btn .nt-room { grid-template-columns: auto 1fr; row-gap: 2px; }
+.ap-sel__btn .nt-room b { grid-column: 1 / -1; }
+.ap-sel__btn .nt-room__price { justify-self: end; font-weight: 500; }
+/* Open list: one roomy row per room */
+.ap-sel__opt:has(.nt-room) { padding: 12px; min-height: 48px; }
+.ap-sel__pop:has(.nt-room) .ap-sel__list { max-height: 320px; }
+.nt-step { display: flex; flex-direction: column; gap: 16px; }
+.nt-step[hidden] { display: none; }
+.nt-step:not([hidden]) { animation: ap-preload-in .2s ease-out both; }
